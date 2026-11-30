@@ -65,6 +65,7 @@ for (const [name, file] of files) {
   if (groupSizes.size !== 5) errors.push(name + ': expected 5 connected large-question stimuli, found ' + groupSizes.size);
   for (const [stimulus, count] of groupSizes) {
     if (count < 4 || count > 6) errors.push(name + ': each large question should contain 4–6 linked subquestions; found ' + count + ' for ' + stimulus.split('\n')[0]);
+    if (stimulus.trim().length < 200) errors.push(name + ': shared stimulus is too short (minimum 200 characters): ' + stimulus.split('\n')[0]);
   }
   console.log(name + ': ' + questions.length + ' questions, ' + groupSizes.size + ' connected large-question groups');
 }
