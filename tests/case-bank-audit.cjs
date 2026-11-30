@@ -28,6 +28,7 @@ const source = fs.readFileSync('index.html', 'utf8');
 const bank = extractObject(source, 'const bank=');
 const common = extractObject(source, 'const COMMON_EXTRA_CASES=');
 const mock = extractObject(source, 'const MOCK_CASE_BANKS=');
+const errors = [];
 const baseSubjects = ['bio', 'chem', 'phys', 'earth'];
 for (const subject of baseSubjects) {
   const units = bank[subject] || {};
@@ -51,7 +52,6 @@ for (const subject of baseSubjects) {
   }
 }
 const subjects = ['bio', 'chem', 'phys', 'earth', 'basic4'];
-const errors = [];
 for (const subject of subjects) {
   if (!Array.isArray(common[subject]) || common[subject].length < 4) {
     errors.push(subject + ': too few common/advanced cases');
@@ -75,7 +75,7 @@ for (const subject of subjects) {
       if (!Number.isInteger(q[2]) || q[2] < 0 || q[2] > 3) errors.push(label + ': invalid answer index');
       if (typeof q[3] !== 'string' || !q[3].trim()) errors.push(label + ': missing explanation');
       else if (Array.isArray(q[1]) && q[1][q[2]] !== undefined) positions[q[2]]++;
-      const prompt = String(q[0] || '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
+      const prompt = String(q[0] || '').normalize('NFKC').toLocaleLowerCase().replace(/\\s+/g, '');
       if (prompt && prompts.has(prompt)) errors.push(label + ': duplicate prompt across case bank');
       prompts.add(prompt);
     }
