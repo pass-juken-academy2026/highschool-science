@@ -169,6 +169,21 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
           await levelPage.close();
         }
       }
+      if (['chemistry/practice.html', 'earth-science/practice.html', 'practice.html'].includes(rel)) {
+        const levelPage = await browser.newPage({ viewport: { width: 1365, height: 900 } });
+        try {
+          await levelPage.goto(route, { waitUntil: 'domcontentloaded', timeout: 20000 });
+          await levelPage.locator('#mode').selectOption('level');
+          await levelPage.locator('#difficulty').selectOption('3');
+          await levelPage.locator('#start').click();
+          const tag = await levelPage.locator('#difficultyTag').textContent();
+          const prompt = await levelPage.locator('#question').textContent();
+          if (tag.trim() !== '応用') failures.push(rel + ': difficulty mode did not display the advanced label');
+          if (!prompt.includes('【応用・')) failures.push(rel + ': advanced mode did not draw an advanced multi-step question');
+        } finally {
+          await levelPage.close();
+        }
+      }
       console.log('Audited ' + rel);
     }
   } finally {
