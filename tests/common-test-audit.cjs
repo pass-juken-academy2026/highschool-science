@@ -50,6 +50,12 @@ for (const [name, file] of files) {
     if (!questions.some(q => q[1].includes('光の強さを1から2') && q[4].includes('相対値は2から4へ変化'))) {
       errors.push('biology: light 1-to-2 explanation must match the corrected data');
     }
+    if (!questions.some(q => q[1].includes('光の強さを2から3') && q[4].includes('相対値はどちらも4'))) {
+      errors.push('biology: light 2-to-3 explanation must match the corrected data');
+    }
+    if (questions.some(q => q[4].includes('相対値はどちらも5'))) {
+      errors.push('biology: stale photosynthesis explanation still refers to the old value 5');
+    }
   }
   const seenStimuli = new Set();
   const groupSizes = new Map();
