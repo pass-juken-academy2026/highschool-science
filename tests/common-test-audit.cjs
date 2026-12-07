@@ -38,6 +38,19 @@ for (const [name, file] of files) {
   try { questions = extractArray(source, 'const COMMON_TEST='); }
   catch (e) { errors.push(name + ': ' + e.message); continue; }
   if (questions.length !== 25) errors.push(name + ': expected 25 questions, found ' + questions.length);
+  if (name === 'biology') {
+    const lightQuestions = questions.filter(q => String(q[5] || '').includes('【大問1　光の強さと光合成】'));
+    if (lightQuestions.length !== 6) errors.push('biology: expected 6 linked photosynthesis questions');
+    if (lightQuestions.some(q => !String(q[5]).includes('酸素発生量（相対値）：0、2、4、4。'))) {
+      errors.push('biology: photosynthesis data must show zero oxygen production at zero light');
+    }
+    if (!questions.some(q => q[1].includes('光の強さを0から2') && q[4].includes('相対値は0から4へ増加'))) {
+      errors.push('biology: light 0-to-2 explanation must match the corrected data');
+    }
+    if (!questions.some(q => q[1].includes('光の強さを1から2') && q[4].includes('相対値は2から4へ変化'))) {
+      errors.push('biology: light 1-to-2 explanation must match the corrected data');
+    }
+  }
   const seenStimuli = new Set();
   const groupSizes = new Map();
   let previousStimulus = null;
