@@ -119,7 +119,7 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
         if (persisted !== probeValue) failures.push(rel + ': localStorage value did not survive page reload');
         await storagePage.evaluate(key => localStorage.removeItem(key), probeKey);
         if (rel === 'index.html') {
-          await storagePage.evaluate(() => localStorage.removeItem('scienceHistory'));
+          await storagePage.evaluate(() => localStorage.removeItem('scienceReview'));
           await storagePage.locator('[data-subject]').first().click();
           await storagePage.locator('#unitGrid input').evaluateAll(inputs => {
             inputs.forEach((input, index) => { input.checked = index === 0; });
@@ -128,25 +128,24 @@ function cleanText(v) { return String(v || '').replace(/\s+/g, ' ').trim(); }
           await storagePage.locator('[data-level="basic"]').click();
           await storagePage.locator('[data-menu="four"]').click();
           await storagePage.locator('#startSelectedMenu').click();
+          let savedReview = [];
           for (let step = 0; step < 25; step++) {
             if (!(await storagePage.locator('#screen-quiz').isVisible())) break;
             const option = storagePage.locator('[data-choice]').first();
             await option.waitFor({ state: 'visible', timeout: 5000 });
             await option.click();
             await storagePage.locator('#checkAnswer').click();
+            savedReview = await storagePage.evaluate(() => JSON.parse(localStorage.getItem('scienceReview') || '[]'));
+            if (Array.isArray(savedReview) && savedReview.length) break;
             await storagePage.locator('#nextQuestion').click();
-            if (await storagePage.locator('#screen-result').isVisible()) break;
           }
-          const scienceHistory = await storagePage.evaluate(() => JSON.parse(localStorage.getItem('scienceHistory') || '[]'));
-          if (!Array.isArray(scienceHistory) || scienceHistory.length !== 1 || !scienceHistory[0].total) {
-            throw new Error('理科の学習結果が保存されていません');
-          }
+          if (!Array.isArray(savedReview) || !savedReview.length) throw new Error('理科の間違い記録が保存されていません');
           await storagePage.reload({ waitUntil: 'domcontentloaded', timeout: 20000 });
-          const restoredHistory = await storagePage.evaluate(() => JSON.parse(localStorage.getItem('scienceHistory') || '[]'));
-          if (!Array.isArray(restoredHistory) || restoredHistory.length !== 1 || restoredHistory[0].total !== scienceHistory[0].total) {
-            throw new Error('再読み込み後に理科の学習結果を復元できません');
+          const restoredReview = await storagePage.evaluate(() => JSON.parse(localStorage.getItem('scienceReview') || '[]'));
+          if (!Array.isArray(restoredReview) || restoredReview.length !== savedReview.length) {
+            throw new Error('再読み込み後に理科の間違い記録を復元できません');
           }
-          await storagePage.evaluate(() => localStorage.removeItem('scienceHistory'));
+          await storagePage.evaluate(() => localStorage.removeItem('scienceReview'));
         }
       } catch (e) {
         failures.push(rel + ': localStorage reload persistence check failed: ' + e.message);
