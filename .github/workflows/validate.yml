@@ -92,6 +92,8 @@ jobs:
               sys.exit(1)
           print(f'Stage 2 science coverage OK; validated {total} question and true-false records')
           PY
+      - name: Check difficulty labels and question-bank structure
+        run: node tests/difficulty-audit.cjs
       - name: Check common-test stimulus continuity and answer data
         run: node tests/common-test-audit.cjs
       - name: Check science case-bank data and safe stimulus rendering
