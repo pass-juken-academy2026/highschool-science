@@ -75,6 +75,7 @@ for (const item of files) {
     if (!Array.isArray(q[2]) || q[2].length !== 4 || q[2].some(v => typeof v !== 'string' || !v.trim())) errors.push(where + ': expected four non-empty options');
     else if (new Set(q[2].map(v => String(v).normalize('NFKC').trim())).size !== q[2].length) errors.push(where + ': duplicate options');
     if (!Number.isInteger(q[3]) || q[3] < 0 || q[3] >= (q[2] || []).length) errors.push(where + ': invalid answer index');
+    else answerPositions[q[3]]++;
     if (typeof q[4] !== 'string' || !q[4].trim()) errors.push(where + ': missing explanation');
     const statedAnswer = String(q[4] || '').match(/(?:正解は|答えは|正答は)\\s*([A-D])/);
     if (statedAnswer && q[3] !== statedAnswer[1].charCodeAt(0) - 65) errors.push(where + ': explanation answer label does not match answer index');
