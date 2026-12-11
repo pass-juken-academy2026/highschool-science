@@ -134,6 +134,13 @@ for (const item of files) {
       errors.push(label + ': advanced answer mismatch for "' + promptPart + '" (expected "' + expected + '").');
     }
   }
+  if (item.name === 'biology') {
+    const enzymeQuestion = bank.find(q => String(q[1]).includes('アミラーゼの反応速度に対する温度の影響'));
+    const expected = '温度だけを変え、pH・基質量・酵素量・反応時間をそろえる';
+    if (!enzymeQuestion || enzymeQuestion[2][enzymeQuestion[3]] !== expected || !String(enzymeQuestion[4]).includes('酵素量')) {
+      errors.push('biology: enzyme temperature experiment must control pH, substrate amount, enzyme amount, and reaction time.');
+    }
+  }
   if (item.name === 'chemistry') {
     const elementQuestion = bank.find(q => String(q[1]).includes('元素と単体の違い'));
     if (!elementQuestion || elementQuestion[2][elementQuestion[3]] !== '元素は原子の種類、単体は1種類の元素からできた純物質') {
