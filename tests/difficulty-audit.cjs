@@ -134,6 +134,32 @@ for (const item of files) {
       errors.push(label + ': advanced answer mismatch for "' + promptPart + '" (expected "' + expected + '").');
     }
   }
+  if (item.name === 'physics') {
+    const expectedStandard = [
+      ['初速度2 m/sの物体が3 m/s²の加速度で4秒間', '14 m/s、32 m'],
+      ['質量5 kgの物体を水平面上で20 N', '3 m/s²'],
+      ['高さ5 mから静かに落とした。高さ2 m', '約7.7 m/s'],
+      ['力の向きと60°の角度をなす方向へ', '25 J'],
+      ['媒質Bでの振動数と速さ', '4 Hz、8 m/s'],
+      ['並列接続した。回路全体に流れる電流', '6 A、2 A'],
+      ['運動量ベクトルの和の大きさ', '約7.2 kg·m/s'],
+      ['向心力の大きさは？', '4.0 N'],
+      ['距離を3倍にしたとき、引力の大きさ', '2/9倍'],
+      ['磁束が0.020 Wbから0 Wbへ', '40 V']
+    ];
+    for (const [promptPart, expected] of expectedStandard) {
+      const question = bank.find(q => String(q[1]).includes(promptPart));
+      if (!question || !String(question[2][question[3]]).includes(expected)) {
+        errors.push('physics: standard question answer mismatch for "' + promptPart + '" (expected "' + expected + '").');
+      }
+      if (question && basicIndices.includes(bank.indexOf(question))) {
+        errors.push('physics: multi-step standard question is incorrectly classified as basic: "' + promptPart + '".');
+      }
+    }
+    if (basicIndices.length !== 25 || bank.length - basicIndices.length !== 13) {
+      errors.push('physics: expected 25 basic and 13 standard questions after difficulty review.');
+    }
+  }
   console.log(label + ': ' + bank.length + ' base (' + basicIndices.length + ' basic, ' + (bank.length - basicIndices.length) + ' standard), ' + advanced.length + ' advanced');
 }
 if (errors.length) {
