@@ -52,6 +52,7 @@ for (const item of files) {
     seenIndices.add(index);
   }
   const prompts = new Set();
+  const answerPositions = [0, 0, 0, 0];
   for (let i = 0; i < bank.length; i++) {
     const q = bank[i], where = label + ' base question ' + (i + 1);
     if (!Array.isArray(q) || q.length < 5) { errors.push(where + ': malformed record'); continue; }
@@ -59,6 +60,7 @@ for (const item of files) {
     if (!Array.isArray(q[2]) || q[2].length !== 4 || q[2].some(v => typeof v !== 'string' || !v.trim())) errors.push(where + ': expected four non-empty options');
     else if (new Set(q[2].map(v => String(v).normalize('NFKC').trim())).size !== q[2].length) errors.push(where + ': duplicate options');
     if (!Number.isInteger(q[3]) || q[3] < 0 || q[3] >= (q[2] || []).length) errors.push(where + ': invalid answer index');
+    else answerPositions[q[3]]++;
     if (typeof q[4] !== 'string' || !q[4].trim()) errors.push(where + ': missing explanation');
     const statedAnswer = String(q[4] || '').match(/(?:正解は|答えは|正答は)\\s*([A-D])/);
     if (statedAnswer && q[3] !== statedAnswer[1].charCodeAt(0) - 65) errors.push(where + ': explanation answer label does not match answer index');
@@ -80,6 +82,7 @@ for (const item of files) {
     if (prompt && prompts.has(prompt)) errors.push(where + ': duplicate prompt across base/advanced banks');
     prompts.add(prompt);
   }
+  if (Math.max(...answerPositions) - Math.min(...answerPositions) > 1) errors.push(label + ': correct answer positions must be balanced A-D; found ' + answerPositions.join(','));
   if (!source.includes('q[' + item.slot + ']=') || !source.includes('q[' + item.slot + ']=3')) errors.push(label + ': difficulty assignment missing or advanced level not set to 3');
   console.log(label + ': ' + bank.length + ' base (' + basicIndices.length + ' basic, ' + (bank.length - basicIndices.length) + ' standard), ' + advanced.length + ' advanced');
 }
