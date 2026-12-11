@@ -62,9 +62,9 @@ for (const item of files) {
     if (!Number.isInteger(q[3]) || q[3] < 0 || q[3] >= (q[2] || []).length) errors.push(where + ': invalid answer index');
     else answerPositions[q[3]]++;
     if (typeof q[4] !== 'string' || !q[4].trim()) errors.push(where + ': missing explanation');
-    const statedAnswer = String(q[4] || '').match(/(?:正解は|答えは|正答は)\\s*([A-D])/);
+    const statedAnswer = String(q[4] || '').match(/(?:正解は|答えは|正答は)\s*([A-D])/);
     if (statedAnswer && q[3] !== statedAnswer[1].charCodeAt(0) - 65) errors.push(where + ': explanation answer label does not match answer index');
-    const prompt = String(q[1] || '').normalize('NFKC').toLocaleLowerCase().replace(/\\s+/g, '');
+    const prompt = String(q[1] || '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
     if (prompt && prompts.has(prompt)) errors.push(where + ': duplicate prompt');
     prompts.add(prompt);
   }
@@ -77,9 +77,9 @@ for (const item of files) {
     if (!Number.isInteger(q[3]) || q[3] < 0 || q[3] >= (q[2] || []).length) errors.push(where + ': invalid answer index');
     else answerPositions[q[3]]++;
     if (typeof q[4] !== 'string' || !q[4].trim()) errors.push(where + ': missing explanation');
-    const statedAnswer = String(q[4] || '').match(/(?:正解は|答えは|正答は)\\s*([A-D])/);
+    const statedAnswer = String(q[4] || '').match(/(?:正解は|答えは|正答は)\s*([A-D])/);
     if (statedAnswer && q[3] !== statedAnswer[1].charCodeAt(0) - 65) errors.push(where + ': explanation answer label does not match answer index');
-    const prompt = String(q[1] || '').normalize('NFKC').toLocaleLowerCase().replace(/\\s+/g, '');
+    const prompt = String(q[1] || '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
     if (prompt && prompts.has(prompt)) errors.push(where + ': duplicate prompt across base/advanced banks');
     prompts.add(prompt);
   }
