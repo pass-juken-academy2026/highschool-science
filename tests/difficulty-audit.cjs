@@ -134,6 +134,12 @@ for (const item of files) {
       errors.push(label + ': advanced answer mismatch for "' + promptPart + '" (expected "' + expected + '").');
     }
   }
+  if (item.name === 'chemistry') {
+    const elementQuestion = bank.find(q => String(q[1]).includes('元素と単体の違い'));
+    if (!elementQuestion || elementQuestion[2][elementQuestion[3]] !== '元素は原子の種類、単体は1種類の元素からできた純物質') {
+      errors.push('chemistry: element/simple-substance definition must distinguish atom type from a pure substance made of one element.');
+    }
+  }
   if (item.name === 'physics') {
     const expectedStandard = [
       ['初速度2 m/sの物体が3 m/s²の加速度で4秒間', '14 m/s、32 m'],
