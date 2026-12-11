@@ -85,6 +85,55 @@ for (const item of files) {
   }
   if (Math.max(...answerPositions) - Math.min(...answerPositions) > 1) errors.push(label + ': correct answer positions must be balanced A-D; found ' + answerPositions.join(','));
   if (!source.includes('q[' + item.slot + ']=') || !source.includes('q[' + item.slot + ']=3')) errors.push(label + ': difficulty assignment missing or advanced level not set to 3');
+  const expectedAdvancedAnswers = {
+    biology: [
+      ['AaBb同士を交配', '1/16'],
+      ['ヘテロ接合体Aaの頻度', '0.42'],
+      ['二次消費者に移るエネルギー量', '200 kJ'],
+      ['40℃で25', 'この条件では40℃付近で活性が高く'],
+      ['二酸化炭素濃度を高めると', '二酸化炭素の供給'],
+      ['形質Xをもつ個体の生存率', '形質Xの割合が増える方向に働く'],
+      ['環境収容力に近づくにつれて', '餌や生息場所などの資源が限られ'],
+      ['複数のコドンが同じアミノ酸', '複数のコドンが同じアミノ酸を指定する場合がある']
+    ],
+    chemistry: [
+      ['水素5.0 molと酸素2.0 mol', '水4.0 mol、水素1.0 mol'],
+      ['塩酸20 mL', '約1.5'],
+      ['0.50 molの理想気体', '12.5 L'],
+      ['平衡時に[B]=0.20', '0.25'],
+      ['反応熱が−394 kJ/mol', '−111 kJ/mol'],
+      ['全体積200 mL', '0.050 mol/L'],
+      ['MnO₄⁻がMn²⁺', '+7から+2へ5減少'],
+      ['理論上8.0 g', '75％'],
+      ['1価の酸25.0 mL', '0.080 mol/L']
+    ],
+    physics: [
+      ['高さ20 mの位置', '2 s、12 m'],
+      ['質量0.40 kgの台車', '右向き2.0 m/s'],
+      ['6 Ωと3 Ωの抵抗', '2 A'],
+      ['ばね定数200 N/m', '2.0 m/s'],
+      ['焦点距離10 cm', 'レンズの反対側15 cm、倍率0.5'],
+      ['200回巻きコイル', '30 V'],
+      ['外部から500 Jの熱', '320 J増加'],
+      ['半径2.0 mの円周上', '4.0 N']
+    ],
+    'earth science': [
+      ['P波の速さを6 km/s', '60 km'],
+      ['軌道長半径が地球の4倍', '8年'],
+      ['年周視差が0.20秒角', '5.0 pc'],
+      ['半減期は13億年', '26億年'],
+      ['平均6 cm/年', '600 km'],
+      ['距離が2倍', '1/4倍'],
+      ['気圧差は12 hPa', 'A-B間。100 kmあたり4 hPa'],
+      ['海水の密度が周囲より大きい', '同じ体積で質量が大きく']
+    ]
+  }[item.name];
+  for (const [promptPart, expected] of expectedAdvancedAnswers || []) {
+    const question = advanced.find(q => String(q[1]).includes(promptPart));
+    if (!question || !String(question[2][question[3]]).includes(expected)) {
+      errors.push(label + ': advanced answer mismatch for "' + promptPart + '" (expected "' + expected + '").');
+    }
+  }
   console.log(label + ': ' + bank.length + ' base (' + basicIndices.length + ' basic, ' + (bank.length - basicIndices.length) + ' standard), ' + advanced.length + ' advanced');
 }
 if (errors.length) {
