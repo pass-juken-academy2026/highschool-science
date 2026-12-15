@@ -169,8 +169,34 @@ for (const item of files) {
         errors.push('physics: multi-step standard question is incorrectly classified as basic: "' + promptPart + '".');
       }
     }
-    if (basicIndices.length !== 25 || bank.length - basicIndices.length !== 13) {
-      errors.push('physics: expected 25 basic and 13 standard questions after difficulty review.');
+    if (basicIndices.length !== 27 || bank.length - basicIndices.length !== 11) {
+      errors.push('physics: expected 27 basic and 11 standard questions after difficulty review.');
+    }
+  }
+  if (item.name === 'biology') {
+    for (const promptPart of ['植物ホルモンのオーキシン', '生態系でエネルギーが移動', '完全優性で、ヘテロ接合体']) {
+      const question = bank.find(q => String(q[1]).includes(promptPart));
+      if (!question || !basicIndices.includes(bank.indexOf(question))) errors.push('biology: direct recall/Mendel ratio item should be basic: ' + promptPart);
+    }
+  }
+  if (item.name === 'chemistry') {
+    const calculation = bank.find(q => String(q[1]).includes('0.50 mol/LのNaCl水溶液250 mL'));
+    if (!calculation || calculation[2][calculation[3]] !== '7.31 g' || basicIndices.includes(bank.indexOf(calculation))) errors.push('chemistry: concentration-to-mass multi-step calculation must remain standard and calculate 7.31 g.');
+    const dilution = bank.find(q => String(q[1]).includes('溶質0.50 molを含む溶液2.0 Lから250 mL'));
+    if (!dilution || dilution[2][dilution[3]] !== '0.0625 mol/L' || basicIndices.includes(bank.indexOf(dilution))) errors.push('chemistry: aliquot-and-dilution multi-step calculation must remain standard and calculate 0.0625 mol/L.');
+  }
+  if (item.name === 'physics') {
+    const firstLaw = bank.find(q => String(q[1]).includes('気体に200 Jの熱を加えたところ'));
+    if (!firstLaw || firstLaw[2][firstLaw[3]] !== '80 J' || basicIndices.includes(bank.indexOf(firstLaw))) errors.push('physics: first-law calculation must yield 80 J of work and remain standard.');
+    for (const promptPart of ['水平面内で東向き3 m/s', '回転軸からの垂直距離が2倍']) {
+      const question = bank.find(q => String(q[1]).includes(promptPart));
+      if (!question || !basicIndices.includes(bank.indexOf(question))) errors.push('physics: direct one-step item should be basic: ' + promptPart);
+    }
+  }
+  if (item.name === 'earth science') {
+    for (const promptPart of ['ケプラーの第3法則の内容', '海洋の表層循環に大きく関係', '地球で季節が生じる主な理由', '乱されていない地層Aの下にB', '初期微動継続時間が長い', '遠方の銀河のスペクトルに赤方偏移']) {
+      const question = bank.find(q => String(q[1]).includes(promptPart));
+      if (!question || !basicIndices.includes(bank.indexOf(question))) errors.push('earth science: direct knowledge item should be basic: ' + promptPart);
     }
   }
   console.log(label + ': ' + bank.length + ' base (' + basicIndices.length + ' basic, ' + (bank.length - basicIndices.length) + ' standard), ' + advanced.length + ' advanced');
