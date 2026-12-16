@@ -35,6 +35,10 @@ for (const item of allStimuli) {
   if (/[\u0400-\u04FF]/.test(searchable)) errors.push(item.title + ': unexpected Cyrillic text in Japanese learning content');
 }
 
+const fossilCase = [...(common.earth || []), mock.earth].find(item => item && item.title === '地層と化石');
+if (!fossilCase || !String(fossilCase.qs?.[3]?.[0] || '').includes('絶対年代') || !String(fossilCase.qs?.[3]?.[1]?.[1] || '').includes('放射性同位体')) {
+  errors.push('earth / strata and fossils: fourth question must assess a valid absolute-dating method');
+}
 const planetObservation = [...(common.earth || []), mock.earth].find(item => item && item.title === '惑星の観測記録');
 if (!planetObservation || !String(planetObservation.qs?.[4]?.[0] || '').includes('同じ時刻帯') || !String(planetObservation.qs?.[4]?.[3] || '').includes('日周運動')) {
   errors.push('earth / planet observation: fifth question must assess the observation conditions described in its stimulus');
