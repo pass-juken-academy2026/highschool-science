@@ -51,6 +51,10 @@ for (const subject of baseSubjects) {
     if (Math.max(...positions) - Math.min(...positions) > 2) errors.push(label + ': answer-position imbalance');
   }
 }
+const waveQuestions = bank.phys && bank.phys['波'] && bank.phys['波'].q;
+if (!Array.isArray(waveQuestions) || !String(waveQuestions[2]?.[0] || '').includes('横波') || !String(waveQuestions[2]?.[3] || '').includes('垂直')) {
+  errors.push('physics / waves: the third basic question must assess transverse-wave direction, not repeat wave-speed calculation');
+}
 const subjects = ['bio', 'chem', 'phys', 'earth', 'basic4'];
 for (const subject of subjects) {
   if (!Array.isArray(common[subject]) || common[subject].length < 4) {
