@@ -39,6 +39,20 @@ const fossilCase = [...(common.earth || []), mock.earth].find(item => item && it
 if (!fossilCase || !String(fossilCase.qs?.[3]?.[0] || '').includes('絶対年代') || !String(fossilCase.qs?.[3]?.[1]?.[1] || '').includes('放射性同位体')) {
   errors.push('earth / strata and fossils: fourth question must assess a valid absolute-dating method');
 }
+const fossilQuestion = fossilCase && fossilCase.qs?.[3];
+if (!fossilQuestion || fossilQuestion[2] !== 1 || !String(fossilQuestion[1]?.[1] || '').includes('放射性同位体') || !String(fossilQuestion[3] || '').includes('絶対年代')) {
+  errors.push('earth / strata and fossils: absolute-dating answer key and explanation must agree');
+}
+const planetPeriodCase = (common.earth || []).find(item => item && item.title === '惑星の公転周期と距離');
+const planetChecks = [
+  [0, 0, '8年'],
+  [1, 1, '9 AU'],
+  [2, 2, '2√2'],
+  [3, 3, '長半径']
+];
+if (!planetPeriodCase || planetChecks.some(([qi, answer, expected]) => !planetPeriodCase.qs?.[qi] || planetPeriodCase.qs[qi][2] !== answer || !String(planetPeriodCase.qs[qi][1]?.[answer] || '').includes(expected) && !String(planetPeriodCase.qs[qi][3] || '').includes(expected))) {
+  errors.push('earth / planetary orbital period: Kepler third-law answer keys and explanations must match the stated calculations');
+}
 const planetObservation = [...(common.earth || []), mock.earth].find(item => item && item.title === '惑星の観測記録');
 if (!planetObservation || !String(planetObservation.qs?.[4]?.[0] || '').includes('同じ時刻帯') || !String(planetObservation.qs?.[4]?.[3] || '').includes('日周運動')) {
   errors.push('earth / planet observation: fifth question must assess the observation conditions described in its stimulus');
