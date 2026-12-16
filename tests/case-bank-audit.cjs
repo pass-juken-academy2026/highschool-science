@@ -101,6 +101,10 @@ for (const subject of baseSubjects) {
     if (Math.max(...positions) - Math.min(...positions) > 2) errors.push(label + ': answer-position imbalance');
   }
 }
+const windQuestion = bank.earth && bank.earth['大気・海洋'] && bank.earth['大気・海洋'].q?.[2];
+if (!windQuestion || !String(windQuestion[0] || '').includes('気圧傾度力') || windQuestion[2] !== 2 || !String(windQuestion[3] || '').includes('コリオリの力')) {
+  errors.push('earth / atmosphere: distinguish pressure-gradient force from actual surface wind direction');
+}
 const waveQuestions = bank.phys && bank.phys['波'] && bank.phys['波'].q;
 if (!Array.isArray(waveQuestions) || !String(waveQuestions[2]?.[0] || '').includes('横波') || !String(waveQuestions[2]?.[3] || '').includes('垂直')) {
   errors.push('physics / waves: the third basic question must assess transverse-wave direction, not repeat wave-speed calculation');
