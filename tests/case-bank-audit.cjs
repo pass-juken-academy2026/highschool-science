@@ -63,6 +63,10 @@ const equilibriumChecks = [
 if (!equilibriumCase || equilibriumChecks.some(([qi, answer, expected]) => !equilibriumCase.qs?.[qi] || equilibriumCase.qs[qi][2] !== answer || !String(equilibriumCase.qs[qi][3] || '').includes(expected))) {
   errors.push('chemistry / equilibrium: pressure, concentration, catalyst, and temperature answer keys must match Le Chatelier principles');
 }
+const velocityCase = (common.phys || []).find(item => item && item.title === '速度と加速度の測定');
+if (!velocityCase || !String(velocityCase.stimulus || '').includes('一定の割合で増加') || velocityCase.qs?.[0]?.[2] !== 0 || velocityCase.qs?.[1]?.[2] !== 1 || !String(velocityCase.qs?.[1]?.[1]?.[1] || '').includes('9 m') || !String(velocityCase.qs?.[1]?.[3] || '').includes('三角形')) {
+  errors.push('physics / velocity and acceleration: constant-acceleration assumption must support the displacement calculation and answer key');
+}
 const energyCase = (common.phys || []).find(item => item && item.title === '位置エネルギーと運動エネルギー');
 if (!energyCase || energyCase.qs?.[0]?.[2] !== 0 || !String(energyCase.qs?.[0]?.[1]?.[0] || '').includes('100 J') || energyCase.qs?.[1]?.[2] !== 1 || !String(energyCase.qs?.[1]?.[1]?.[1] || '').includes('100 J') || energyCase.qs?.[2]?.[2] !== 2 || !String(energyCase.qs?.[2]?.[1]?.[2] || '').includes('10 m/s')) {
   errors.push('physics / energy conversion: gravitational potential energy and speed answer keys must match conservation calculations');
