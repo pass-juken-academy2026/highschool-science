@@ -35,6 +35,10 @@ for (const item of allStimuli) {
   if (/[\u0400-\u04FF]/.test(searchable)) errors.push(item.title + ': unexpected Cyrillic text in Japanese learning content');
 }
 
+const planetObservation = [...(common.earth || []), mock.earth].find(item => item && item.title === '惑星の観測記録');
+if (!planetObservation || !String(planetObservation.qs?.[4]?.[0] || '').includes('同じ時刻帯') || !String(planetObservation.qs?.[4]?.[3] || '').includes('日周運動')) {
+  errors.push('earth / planet observation: fifth question must assess the observation conditions described in its stimulus');
+}
 const baseSubjects = ['bio', 'chem', 'phys', 'earth'];
 for (const subject of baseSubjects) {
   const units = bank[subject] || {};
