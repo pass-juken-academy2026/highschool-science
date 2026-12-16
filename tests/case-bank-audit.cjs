@@ -71,6 +71,10 @@ const planetObservation = [...(common.earth || []), mock.earth].find(item => ite
 if (!planetObservation || !String(planetObservation.qs?.[4]?.[0] || '').includes('同じ時刻帯') || !String(planetObservation.qs?.[4]?.[3] || '').includes('日周運動')) {
   errors.push('earth / planet observation: fifth question must assess the observation conditions described in its stimulus');
 }
+const observationLimitQuestion = mock.earth?.qs?.[7];
+if (!observationLimitQuestion || observationLimitQuestion[2] !== 2 || !String(observationLimitQuestion[0] || '').includes('公転周期') || !String(observationLimitQuestion[3] || '').includes('観測期間')) {
+  errors.push('earth / planet observation: final question must assess the limit of inferring a full orbital period from a shorter observation window');
+}
 const baseSubjects = ['bio', 'chem', 'phys', 'earth'];
 for (const subject of baseSubjects) {
   const units = bank[subject] || {};
