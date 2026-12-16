@@ -53,6 +53,20 @@ const planetChecks = [
 if (!planetPeriodCase || planetChecks.some(([qi, answer, expected]) => !planetPeriodCase.qs?.[qi] || planetPeriodCase.qs[qi][2] !== answer || !String(planetPeriodCase.qs[qi][1]?.[answer] || '').includes(expected) && !String(planetPeriodCase.qs[qi][3] || '').includes(expected))) {
   errors.push('earth / planetary orbital period: Kepler third-law answer keys and explanations must match the stated calculations');
 }
+const equilibriumCase = (common.chem || []).find(item => item && item.title === '化学平衡と条件変更');
+const equilibriumChecks = [
+  [0, 0, '右向き'],
+  [1, 1, '右向き'],
+  [2, 2, '平衡組成は変わらず'],
+  [3, 3, '左向き']
+];
+if (!equilibriumCase || equilibriumChecks.some(([qi, answer, expected]) => !equilibriumCase.qs?.[qi] || equilibriumCase.qs[qi][2] !== answer || !String(equilibriumCase.qs[qi][3] || '').includes(expected))) {
+  errors.push('chemistry / equilibrium: pressure, concentration, catalyst, and temperature answer keys must match Le Chatelier principles');
+}
+const energyCase = (common.phys || []).find(item => item && item.title === '位置エネルギーと運動エネルギー');
+if (!energyCase || energyCase.qs?.[0]?.[2] !== 0 || !String(energyCase.qs?.[0]?.[1]?.[0] || '').includes('100 J') || energyCase.qs?.[1]?.[2] !== 0 || !String(energyCase.qs?.[1]?.[1]?.[0] || '').includes('100 J') || energyCase.qs?.[2]?.[2] !== 0 || !String(energyCase.qs?.[2]?.[1]?.[0] || '').includes('10 m/s')) {
+  errors.push('physics / energy conversion: gravitational potential energy and speed answer keys must match conservation calculations');
+}
 const planetObservation = [...(common.earth || []), mock.earth].find(item => item && item.title === '惑星の観測記録');
 if (!planetObservation || !String(planetObservation.qs?.[4]?.[0] || '').includes('同じ時刻帯') || !String(planetObservation.qs?.[4]?.[3] || '').includes('日周運動')) {
   errors.push('earth / planet observation: fifth question must assess the observation conditions described in its stimulus');
