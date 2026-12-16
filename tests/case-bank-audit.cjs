@@ -101,6 +101,7 @@ const waveQuestions = bank.phys && bank.phys['波'] && bank.phys['波'].q;
 if (!Array.isArray(waveQuestions) || !String(waveQuestions[2]?.[0] || '').includes('横波') || !String(waveQuestions[2]?.[3] || '').includes('垂直')) {
   errors.push('physics / waves: the third basic question must assess transverse-wave direction, not repeat wave-speed calculation');
 }
+const globalCasePrompts = new Set();
 const subjects = ['bio', 'chem', 'phys', 'earth', 'basic4'];
 for (const subject of subjects) {
   if (!Array.isArray(common[subject]) || common[subject].length < 4) {
@@ -127,7 +128,9 @@ for (const subject of subjects) {
       else if (Array.isArray(q[1]) && q[1][q[2]] !== undefined) positions[q[2]]++;
       const prompt = String(q[0] || '').normalize('NFKC').toLocaleLowerCase().replace(/\s+/g, '');
       if (prompt && prompts.has(prompt)) errors.push(label + ': duplicate prompt across case bank');
+      if (prompt && globalCasePrompts.has(prompt)) errors.push(label + ': duplicate prompt across subjects');
       prompts.add(prompt);
+      globalCasePrompts.add(prompt);
     }
     if (Math.max(...positions) - Math.min(...positions) > 2) errors.push(label + ': answer-position imbalance');
   }
