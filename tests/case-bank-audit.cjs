@@ -29,6 +29,12 @@ const bank = extractObject(source, 'const bank=');
 const common = extractObject(source, 'const COMMON_EXTRA_CASES=');
 const mock = extractObject(source, 'const MOCK_CASE_BANKS=');
 const errors = [];
+const allStimuli = [...Object.values(common).flat(), ...Object.values(mock)];
+for (const item of allStimuli) {
+  const searchable = [item.stimulus, ...(item.qs || []).flatMap(q => [q[0], ...(q[1] || []), q[3]])].join(' ');
+  if (/[\\u0400-\\u04FF]/.test(searchable)) errors.push(item.title + ': unexpected Cyrillic text in Japanese learning content');
+}
+
 const baseSubjects = ['bio', 'chem', 'phys', 'earth'];
 for (const subject of baseSubjects) {
   const units = bank[subject] || {};
