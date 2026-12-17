@@ -159,8 +159,8 @@ if (!geneticCodeQuestion || !String(geneticCodeQuestion[0]).includes('遺伝暗�
   errors.push('biology / genetic information: the additional question must assess degeneracy of the genetic code.');
 }
 const humidityQuestion = extra.earth?.['大気・海洋']?.[0];
-if (!humidityQuestion || !String(humidityQuestion[0]).includes('露点') ||
-    humidityQuestion[2] !== 0 || !String(humidityQuestion[3]).includes('凝結')) {
+if (!humidityQuestion || !String(humidityQuestion[0]).includes('水蒸気が凝結し始める温度') ||
+    humidityQuestion[2] !== 0 || humidityQuestion[1]?.[0] !== '露点' || !String(humidityQuestion[3]).includes('凝結')) {
   errors.push('earth science / atmosphere: the additional question must assess dew point rather than repeat relative-humidity calculation.');
 }
 if (extra.bio?.['遺伝情報']?.some(q => String(q[0]).includes('DNAの塩基どうしの相補的な組合せ'))) {
