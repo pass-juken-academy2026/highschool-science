@@ -174,7 +174,7 @@ const springExpected = [
   [0, 1, '1.0 J'],
   [1, 1, '20 N'],
   [2, 2, '4.0 J'],
-  [3, 1, '2.0 m/s']
+  [3, 2, '2.0 m/s']
 ];
 if (!springCase || String(springCase.stimulus || '').length < 200 ||
     springExpected.some(([qi, answer, expected]) => !springCase.qs?.[qi] ||
