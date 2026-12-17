@@ -28,6 +28,7 @@ const source = fs.readFileSync('index.html', 'utf8');
 const bank = extractObject(source, 'const bank=');
 const common = extractObject(source, 'const COMMON_EXTRA_CASES=');
 const mock = extractObject(source, 'const MOCK_CASE_BANKS=');
+const extra = extractObject(source, 'const EXTRA_UNIT_QUESTIONS=');
 const errors = [];
 const allStimuli = [...Object.values(common).flat(), ...Object.values(mock)];
 for (const item of allStimuli) {
@@ -145,6 +146,43 @@ for (const subject of subjects) {
 }
 if (!source.includes('function safeCaseFragment(') || !source.includes('article.appendChild(safeCaseFragment(q.caseText))') || source.includes('escHtml(q.caseText)')) {
   errors.push('stimulus markup is not rendered through the allow-list sanitizer');
+}
+// Regression checks for semantic-overlap revisions in basic and case banks.
+const decomposerQuestion = bank.bio?.['生態系']?.q?.[3];
+if (!decomposerQuestion || !String(decomposerQuestion[0]).includes('物質循環') ||
+    decomposerQuestion[2] !== 1 || !String(decomposerQuestion[3]).includes('元素を無機物')) {
+  errors.push('biology / decomposers: the fourth basic question must assess return of elements to the abiotic environment.');
+}
+const geneticCodeQuestion = extra.bio?.['遺伝情報']?.[0];
+if (!geneticCodeQuestion || !String(geneticCodeQuestion[0]).includes('遺伝暗号の縮重') ||
+    geneticCodeQuestion[2] !== 1 || !String(geneticCodeQuestion[3]).includes('同じアミノ酸')) {
+  errors.push('biology / genetic information: the additional question must assess degeneracy of the genetic code.');
+}
+const humidityQuestion = extra.earth?.['大気・海洋']?.[0];
+if (!humidityQuestion || !String(humidityQuestion[0]).includes('露点') ||
+    humidityQuestion[2] !== 0 || !String(humidityQuestion[3]).includes('凝結')) {
+  errors.push('earth science / atmosphere: the additional question must assess dew point rather than repeat relative-humidity calculation.');
+}
+if (extra.bio?.['遺伝情報']?.some(q => String(q[0]).includes('DNAの塩基どうしの相補的な組合せ'))) {
+  errors.push('biology / genetic information: retired DNA base-pairing duplicate remains in the additional bank.');
+}
+if (extra.earth?.['大気・海洋']?.some(q => String(q[0]).includes('相対湿度の式'))) {
+  errors.push('earth science / atmosphere: retired relative-humidity formula duplicate remains in the additional bank.');
+}
+const springCase = (common.phys || []).find(item => item && item.title === 'ばねの弾性エネルギーと復元力');
+const springExpected = [
+  [0, 1, '1.0 J'],
+  [1, 1, '20 N'],
+  [2, 2, '4.0 J'],
+  [3, 1, '2.0 m/s']
+];
+if (!springCase || String(springCase.stimulus || '').length < 200 ||
+    springExpected.some(([qi, answer, expected]) => !springCase.qs?.[qi] ||
+      springCase.qs[qi][2] !== answer || !String(springCase.qs[qi][1]?.[answer] || '').includes(expected))) {
+  errors.push('physics / spring energy: revised case must assess elastic energy, restoring force, scaling, and energy transfer with correct answers.');
+}
+if ((common.phys || []).some(item => item && item.title === '力学的エネルギーと落下運動')) {
+  errors.push('physics / energy: retired duplicate falling-energy case remains.');
 }
 if (errors.length) {
   console.error(errors.join('\n'));
